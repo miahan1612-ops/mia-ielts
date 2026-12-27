@@ -27,6 +27,8 @@ export interface State {
   results: GameRecord[];
   activity: Record<string, DayActivity>;
   tests: Record<string, TestAttempt[]>;
+  /** Grammar topics marked as reviewed: topic id → date (YYYY-MM-DD). */
+  grammar: Record<string, string>;
 }
 
 const KEY = "mia-ielts:progress:v1";
@@ -34,7 +36,7 @@ const MAX_RESULTS = 1000;
 
 const blank = (): State => ({
   v: 1, name: "", daily_goal: 10, xp: 0, streak: 0, best_streak: 0, last_study_date: null,
-  words: {}, results: [], activity: {}, tests: {},
+  words: {}, results: [], activity: {}, tests: {}, grammar: {},
 });
 
 export let storageOk = true;
@@ -114,6 +116,15 @@ export function addResult(r: GameRecord) {
 
 export function addTestAttempt(testId: string, a: TestAttempt) {
   update((s) => ({ ...s, tests: { ...s.tests, [testId]: [...(s.tests[testId] ?? []), a] } }));
+}
+
+export function setGrammarDone(topicId: string, done: boolean) {
+  update((s) => {
+    const grammar = { ...s.grammar };
+    if (done) grammar[topicId] = new Date().toISOString().slice(0, 10);
+    else delete grammar[topicId];
+    return { ...s, grammar };
+  });
 }
 
 /* Backup: a text code the learner copies, then pastes on another device or browser. */

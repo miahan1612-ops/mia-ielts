@@ -14,6 +14,8 @@ import { GamePage, PracticePage } from "@/pages/Practice";
 import { MyWordsPage, ReviewPage } from "@/pages/MyWords";
 import { TestPage, TestsPage } from "@/pages/Tests";
 import { TESTS } from "@/tests";
+import { GrammarPage, GrammarTopicPage } from "@/pages/Grammar";
+import { TOPICS } from "@/grammar";
 
 function NotFound() {
   return <EmptyState title="Không tìm thấy trang" text="Trang này không tồn tại hoặc đã được đổi tên." action={<Link href="/" className="btn-primary">Về trang chủ</Link>} />;
@@ -23,7 +25,7 @@ function Page() {
   const { path, query, full } = useRoute();
   const lib = library();
   const parts = path.split("/").filter(Boolean);
-  const titles: Record<string, string> = { "": "Home", vocabulary: "Vocabulary", word: "Word", practice: "Practice", review: "Review Today", "my-vocabulary": "My Vocabulary", tests: "Kiểm tra" };
+  const titles: Record<string, string> = { "": "Home", vocabulary: "Vocabulary", word: "Word", practice: "Practice", review: "Review Today", "my-vocabulary": "My Vocabulary", tests: "Kiểm tra", grammar: "Ngữ pháp" };
   useEffect(() => {
     document.title = `${titles[parts[0] ?? ""] ?? "MIA IELTS"} · MIA IELTS`;
   }, [parts[0]]);
@@ -57,6 +59,11 @@ function Page() {
       if (!parts[1]) return <TestsPage />;
       const t = TESTS.find((x) => x.id === parts[1]);
       return t ? <TestPage key={t.id} test={t} /> : <NotFound />;
+    }
+    case "grammar": {
+      if (!parts[1]) return <GrammarPage />;
+      const t = TOPICS.find((x) => x.id === parts[1]);
+      return t ? <GrammarTopicPage key={t.id} topic={t} /> : <NotFound />;
     }
     case "my-vocabulary":
       return <MyWordsPage tab={parts[1] ?? query.get("tab") ?? "saved"} />;

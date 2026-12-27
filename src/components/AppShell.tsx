@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
-import { BookOpen, Home, Gamepad2, Bookmark, RotateCcw, ClipboardCheck, Flame, Search, ArrowRight, CalendarDays } from "lucide-react";
+import { BookOpen, Home, Gamepad2, Bookmark, RotateCcw, ClipboardCheck, SpellCheck, Flame, Search, ArrowRight, CalendarDays } from "lucide-react";
 import { LogoMark } from "./Logo";
 import { currentStreak, useStore } from "@/lib/store";
 import { computeStats } from "@/lib/stats";
@@ -12,6 +12,7 @@ const STUDENT_NAV = [
   { href: "/practice", label: "Practice", icon: Gamepad2 },
   { href: "/my-vocabulary", label: "My Words", icon: Bookmark },
   { href: "/review", label: "Review", icon: RotateCcw },
+  { href: "/grammar", label: "Ngữ pháp", icon: SpellCheck },
   { href: "/tests", label: "Kiểm tra", icon: ClipboardCheck },
 ];
 
