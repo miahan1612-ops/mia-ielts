@@ -81,6 +81,9 @@ export function VocabularyPage({ cat, q }: { cat: Category; q: string }) {
         {[...groups.entries()].map(([group, list]) => (
           <section key={group}>
             {cat !== "verbs" && <h2 className="h-display mb-4 text-xl font-semibold text-ink-800">{group}</h2>}
+            {group.startsWith("Focus Speaking") && (
+              <p className="-mt-2 mb-4 text-sm text-mute-500">Gồm 4 chủ đề Part 1 mới, 8 đề Part 2 &amp; 3 và Idioms. 12 chủ đề Part 1 còn lại của đợt này nằm trong nhóm “Speaking Quý 3/2026 – Part 1” bên dưới.</p>
+            )}
             <div className={clsx("grid gap-3", cat === "verbs" ? "grid-cols-1" : "sm:grid-cols-2 lg:grid-cols-3")}>
               {list.map((s) => {
                 const ws = lib.wordsBySet.get(s.id) ?? [];

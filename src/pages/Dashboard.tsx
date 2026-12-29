@@ -80,8 +80,18 @@ export function Dashboard() {
   const initials = state.name.trim() ? state.name.trim().split(" ").map((s) => s[0]).slice(-2).join("").toUpperCase() : "MI";
 
   const lectureSets = lib.sets.filter((s) => s.group_name === "Bài giảng MIA IELTS");
-  const forecastGroup = "Speaking Quý 3/2026 – Part 1";
-  const forecastSets = lib.sets.filter((s) => s.group_name === forecastGroup);
+  // Focus Speaking 28.12 – 4.1: Part 1 topics come from the new focus group or, when already covered, from Speaking Quý 3/2026.
+  const focusGroup = "Focus Speaking 28.12 – 4.1";
+  const q3Group = "Speaking Quý 3/2026 – Part 1";
+  const findSet = (group: string, title: string) => lib.sets.find((x) => x.group_name === group && x.title === title);
+  const focusPart1 = ([
+    ["Work and Study", q3Group], ["The Area You Live In", q3Group], ["Old Buildings", q3Group], ["Home", q3Group],
+    ["P1 · The City You Live In", focusGroup], ["Hometown", q3Group], ["Machine", q3Group], ["Recycling and Rubbish", q3Group],
+    ["Headphones", q3Group], ["Social Media", q3Group], ["Saying 'Thank You'", q3Group], ["P1 · Telling Jokes", focusGroup],
+    ["Making Lists", q3Group], ["P1 · Singing", focusGroup], ["P1 · Outer Space and Stars", focusGroup], ["Websites", q3Group],
+  ] as const).map(([t, gname]) => findSet(gname, t)).filter((x): x is NonNullable<typeof x> => !!x);
+  const focusPart2 = lib.sets.filter((x) => x.group_name === focusGroup && x.title.startsWith("P2 · "));
+  const focusIdioms = lib.sets.filter((x) => x.group_name === focusGroup && x.title.startsWith("Idioms"));
   const progressOf = (id: string) => {
     const ws = lib.wordsBySet.get(id) ?? [];
     return { total: ws.length, done: ws.filter((w) => state.words[w.id] && state.words[w.id].status !== "new").length };
@@ -209,27 +219,36 @@ export function Dashboard() {
           </div>
         </section>
 
-        {forecastSets.length > 0 && (
+        {focusPart1.length > 0 && (
           <section>
             <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="h-display flex items-center gap-2 text-xl font-semibold text-ink-800"><Mic size={20} className="text-peach-500" /> {forecastGroup}</h2>
+              <h2 className="h-display flex items-center gap-2 text-xl font-semibold text-ink-800"><Mic size={20} className="text-peach-500" /> {focusGroup}</h2>
               <Link href="/vocabulary/speaking" className="shrink-0 text-sm font-semibold text-lav-500 hover:underline">Xem tất cả</Link>
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {forecastSets.map((s, i) => {
-                const p = progressOf(s.id);
-                return (
-                  <Link key={s.id} href={`/vocabulary/${s.slug}`} className="card flex flex-col gap-2 p-3 transition hover:-translate-y-0.5 hover:shadow-lift">
-                    <span className="text-xs font-semibold text-mute-400">{i + 1}.</span>
-                    <span className="text-sm font-semibold leading-snug text-ink-800">{s.title}</span>
-                    <span className="mt-auto flex items-center gap-2">
-                      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper-200"><span className="block h-full rounded-full bg-peach-400" style={{ width: `${p.total ? (p.done / p.total) * 100 : 0}%` }} /></span>
-                      <span className="text-[11px] text-mute-400">{p.done}/{p.total}</span>
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
+            {[
+              { label: "Part 1", sets: focusPart1 },
+              { label: "Part 2 & 3", sets: focusPart2 },
+              { label: "Idioms", sets: focusIdioms },
+            ].map((grp) => grp.sets.length > 0 && (
+              <div key={grp.label} className="mb-4">
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-mute-400">{grp.label}</h3>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {grp.sets.map((s, i) => {
+                    const p = progressOf(s.id);
+                    return (
+                      <Link key={s.id} href={`/vocabulary/${s.slug}`} className={clsx("card flex flex-col gap-2 p-3 transition hover:-translate-y-0.5 hover:shadow-lift", grp.label === "Idioms" && "col-span-2 bg-lemon-100")}>
+                        <span className="text-xs font-semibold text-mute-400">{i + 1}.</span>
+                        <span className="text-sm font-semibold leading-snug text-ink-800">{s.title.replace(/^P[12] · /, "")}</span>
+                        <span className="mt-auto flex items-center gap-2">
+                          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper-200"><span className="block h-full rounded-full bg-peach-400" style={{ width: `${p.total ? (p.done / p.total) * 100 : 0}%` }} /></span>
+                          <span className="text-[11px] text-mute-400">{p.done}/{p.total}</span>
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </section>
         )}
 
